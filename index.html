@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BD Shop Hub</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:Segoe UI,Tahoma,Verdana,sans-serif;
+  background:#f1f5f9; /* PAGE COLOR */
+}
+
+/* ===== NAVBAR ===== */
+header{
+  background:#0b2545; /* NAVBAR COLOR */
+  color:#fff;
+  padding:22px 15px 26px;
+  text-align:center;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.nav-title{
+  font-size:26px;
+  font-weight:600;
+}
+
+.search-bar{
+  max-width:520px;
+  margin:14px auto 0;
+}
+
+.search-bar input{
+  width:100%;
+  padding:14px 18px;
+  border-radius:12px;
+  border:none;
+  font-size:15px;
+}
+
+/* ===== CATEGORY ===== */
+.category-wrapper{
+  background:#e2e8f0; /* CATEGORY BAR */
+  padding:18px 10px 12px;
+}
+
+.categories{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  max-width:1400px;
+  margin:0 auto;
+}
+
+.cat-btn{
+  padding:10px 18px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#ffffff;
+  color:#0b2545;
+  font-weight:600;
+  transition:.25s;
+}
+
+.cat-btn:hover{
+  background:#2563eb;
+  color:#fff;
+}
+
+.cat-btn.active{
+  background:#1d4ed8;
+  color:#fff;
+}
+
+/* ===== CONTENT ===== */
+.container{
+  max-width:1400px;
+  margin:20px auto 40px;
+  padding:0 15px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:20px;
+  justify-items:center;
+}
+
+.card{
+  background:#fff;
+  border-radius:16px;
+  padding:20px;
+  width:100%;
+  max-width:300px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.emoji-logo{
+  width:90px;
+  height:90px;
+  border-radius:14px;
+  font-size:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:10px auto;
+  color:#fff;
+}
+
+.card h3{margin:8px 0;text-align:center}
+.rating{color:#f59e0b}
+.desc{
+  font-size:13px;
+  color:#475569;
+  text-align:center;
+  margin-bottom:12px;
+}
+
+/* ===== BUTTON ===== */
+.view-btn{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb; /* BUTTON */
+  color:#fff;
+  font-weight:600;
+  font-size:15px;
+  cursor:pointer;
+  transition:.25s;
+  position:relative;
+}
+
+.view-btn:hover{
+  background:#1d4ed8;
+}
+
+.view-btn:active{
+  transform:scale(.96);
+}
+
+/* ===== BUTTON LOADER ===== */
+.view-btn.loading{
+  color:transparent;
+  pointer-events:none;
+}
+
+.view-btn.loading::after{
+  content:"";
+  width:20px;
+  height:20px;
+  border:3px solid #fff;
+  border-top-color:transparent;
+  border-radius:50%;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#0b2545;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:12px;
+  opacity:0;
+  transform:translateY(20px);
+  transition:.3s;
+  z-index:999;
+}
+
+.toast.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* ===== FOOTER ===== */
+footer{
+  text-align:center;
+  padding:22px;
+  background:#0b2545; /* FOOTER COLOR */
+  color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav-title">🛍️ BD Shop Hub</div>
+  <div class="search-bar">
+    <input id="searchInput" placeholder="Search shops...">
+  </div>
+</header>
+
+<div class="category-wrapper">
+  <div class="categories" id="categoryBar"></div>
+</div>
+
+<div class="container">
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>© 2025 BD Shop Hub</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const colors=["#ef4444","#22c55e","#3b82f6","#f59e0b","#8b5cf6","#14b8a6"];
+
+const shops=[
+{name:"Daraz",emoji:"🛒",cat:"General",rate:4.5,desc:"Largest marketplace",url:"https://daraz.com.bd"},
+{name:"AjkerDeal",emoji:"🔥",cat:"General",rate:4.2,desc:"Daily deals",url:"https://ajkerdeal.com"},
+{name:"Pickaboo",emoji:"⚡",cat:"Electronics",rate:4.3,desc:"Electronics & gadgets",url:"https://pickaboo.com"},
+{name:"Star Tech",emoji:"💻",cat:"Electronics",rate:4.4,desc:"Computer shop",url:"https://startech.com.bd"},
+{name:"Ryans",emoji:"🖥️",cat:"Electronics",rate:4.3,desc:"PC accessories",url:"https://ryansbd.com"},
+{name:"Rokomari",emoji:"📚",cat:"Books",rate:4.7,desc:"Online bookstore",url:"https://rokomari.com"},
+{name:"Chaldal",emoji:"🥦",cat:"Grocery",rate:4.6,desc:"Online grocery",url:"https://chaldal.com"},
+{name:"Khaas Food",emoji:"🍯",cat:"Grocery",rate:4.3,desc:"Healthy food",url:"https://khaasfood.com"},
+{name:"Foodpanda",emoji:"🍔",cat:"Food",rate:4.4,desc:"Food delivery",url:"https://foodpanda.com.bd"},
+{name:"Pathao Food",emoji:"🍕",cat:"Food",rate:4.2,desc:"Food & delivery",url:"https://pathao.com"},
+{name:"Aarong",emoji:"👕",cat:"Fashion",rate:4.8,desc:"Fashion & crafts",url:"https://aarong.com"},
+{name:"Swap",emoji:"🧥",cat:"Fashion",rate:4.5,desc:"Modern fashion",url:"https://swap.com.bd"},
+{name:"Bagdoom",emoji:"👜",cat:"Fashion",rate:4.4,desc:"Bags & accessories",url:"https://bagdoom.com"},
+{name:"Shajgoj",emoji:"💄",cat:"Beauty",rate:4.5,desc:"Beauty products",url:"https://shajgoj.com"},
+{name:"PetBangla",emoji:"🐶",cat:"Pet Food",rate:4.4,desc:"Pet & cat food",url:"https://petbangla.com"},
+{name:"Pet Zone BD",emoji:"🐱",cat:"Pet Food",rate:4.3,desc:"Pet supplies",url:"https://petzonebd.com"},
+{name:"Osudpotro",emoji:"💊",cat:"Medicine",rate:4.5,desc:"Online pharmacy",url:"https://osudpotro.com"},
+{name:"Epharma",emoji:"🩺",cat:"Medicine",rate:4.4,desc:"Medicine delivery",url:"https://epharma.com.bd"},
+{name:"Baby Shop BD",emoji:"🍼",cat:"Baby Care",rate:4.3,desc:"Baby products",url:"https://babyshopbd.com"}
+];
+
+shops.forEach(s=>s.color=colors[Math.floor(Math.random()*colors.length)]);
+
+const categories=["All",...new Set(shops.map(s=>s.cat))];
+let currentCat="All";
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+function renderCategories(){
+  categoryBar.innerHTML="";
+  categories.forEach(c=>{
+    const b=document.createElement("button");
+    b.textContent=c;
+    b.className="cat-btn"+(c===currentCat?" active":"");
+    b.onclick=()=>{
+      currentCat=c;
+      toast(`📂 ${c} selected`);
+      renderCategories();
+      render();
+    };
+    categoryBar.appendChild(b);
+  });
+}
+
+function openShop(btn,url,name){
+  btn.classList.add("loading");
+  toast(`🚀 Opening ${name}`);
+  setTimeout(()=>{
+    window.open(url,"_blank");
+    btn.classList.remove("loading");
+  },900);
+}
+
+function render(){
+  grid.innerHTML="";
+  const q=searchInput.value.toLowerCase();
+  shops
+    .filter(s=>currentCat==="All"||s.cat===currentCat)
+    .filter(s=>s.name.toLowerCase().includes(q)||s.desc.toLowerCase().includes(q))
+    .forEach(s=>{
+      grid.innerHTML+=`
+      <div class="card">
+        <div class="emoji-logo" style="background:${s.color}">${s.emoji}</div>
+        <h3>${s.name}</h3>
+        <div class="rating">⭐ ${s.rate}</div>
+        <p class="desc">${s.desc}</p>
+        <button class="view-btn"
+          onclick="openShop(this,'${s.url}','${s.name}')">
+          View Shop
+        </button>
+      </div>`;
+    });
+}
+
+searchInput.oninput=render;
+renderCategories();
+render();
+</script>
+
+</body>
+</html>
